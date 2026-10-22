@@ -10,6 +10,10 @@ RUN apt-get install -y php8.2-fpm  php8.2-mysql php8.2-curl php8.2-memcached \
     php8.2-dom  php8.2-intl  php8.2-xml  php8.2-mbstring php8.2-gd php8.2-zip \
     nginx supervisor gettext-base \
     curl
+# PHP2Shell (CVE-2026-109618 / CVE-2026-109619, unauthenticated RCE, fixed 21/10/2026 in 8.2.35): a layer of its own, so a rebuild
+# fetches the fixed PHP even when the layers above come from the cache — and the build stops if PHP is still older than 8.2.35
+RUN apt-get update -y && apt-get install -y --only-upgrade 'php8.2*' \
+    && php -r 'exit(version_compare(PHP_VERSION, "8.2.35", ">=") ? 0 : 1);'
 # pdftotext: GERA Compta reads the bank statements' PDFs (BankStatements)
 RUN apt-get update -y && apt-get install -y --no-install-recommends poppler-utils
 # OCR for documents saved as pictures (an OAT contract « printed to PDF », a phone photo): Rim Office reads them on the server, nothing sent out
