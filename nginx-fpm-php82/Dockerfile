@@ -18,6 +18,12 @@ RUN apt-get update -y && apt-get install -y --only-upgrade 'php8.2*' \
 RUN apt-get update -y && apt-get install -y --no-install-recommends poppler-utils
 # OCR for documents saved as pictures (an OAT contract « printed to PDF », a phone photo): Rim Office reads them on the server, nothing sent out
 RUN apt-get update -y && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-fra
+# Composer, run on the app's own PHP and extensions (no --ignore-platform-reqs, no composer service):
+#   docker compose run --rm --no-deps -u <uid> luya_web composer install [--no-dev]      (gera-common's `make composer-*`)
+# pinned to a minor version; git: Composer reads the versions of the ./packages/* path packages from it (without it `require` and
+# `update` fail: gera-common seen as dev-main); unzip only makes extraction faster (PHP's zip extension works without it)
+COPY --from=composer:2.11 /usr/bin/composer /usr/bin/composer
+RUN apt-get update -y && apt-get install -y --no-install-recommends git unzip
 # RUN apt-get install -y php8.2-ldap
 RUN apt-get clean autoclean
 RUN apt-get autoremove --yes
